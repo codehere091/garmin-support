@@ -1,0 +1,16 @@
+Waymark Help Desk B2B draft QA
+
+- Preserved the previous B2B draft pages, article pages, legal pages, layout, CSS, JavaScript and image assets.
+- Restored the customer-feedback carousel and four review entries supplied in the original archive.
+- Removed the unsupported “Verified order” labels; testimonial authenticity, star ratings and permission still require owner confirmation.
+- Removed specific rupee/dollar currency names and codes from website text and project documentation.
+- JavaScript syntax: checked with node --check.
+- HTML pages: 21.
+- Internal relative links: checked; no missing local targets found.
+- Duplicate IDs: checked; none found.
+- Images: checked for alt attributes; no missing alt attributes found.
+- Business-only service framing remains in place for paid technical support; this must reflect the real business model and actual customer eligibility.
+- Contact form: still mailto-only; it does not submit to a website server.
+- Payment: no online checkout integration is included; copy does not claim one exists.
+- Legal and identity placeholders remain and MUST be completed using verified business facts.
+- Not deployed or tested on a live domain; not reviewed or approved by Google.
