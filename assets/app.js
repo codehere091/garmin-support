@@ -3,42 +3,90 @@ const CFG = {
   email: "guidedtrueeducationalservices@gmail.com"
 };
 
-const $ = (s) => document.querySelector(s);
-const $$ = (s) => [...document.querySelectorAll(s)];
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
 
-$$(".mail").forEach((e) => { e.textContent = CFG.email; });
-$$(".legal").forEach((e) => { e.textContent = CFG.legal; });
-$$(".yr").forEach((e) => { e.textContent = new Date().getFullYear(); });
-
+$$(".mail").forEach((element) => {
+  element.textContent = CFG.email;
+  if (element.tagName === "A") element.href = `mailto:${CFG.email}`;
+});
+$$(".legal").forEach((element) => { element.textContent = CFG.legal; });
+$$(".yr").forEach((element) => { element.textContent = new Date().getFullYear(); });
 
 const nav = $("#nav");
-const btn = $(".menu");
-if (nav && btn) {
-  btn.onclick = () => btn.setAttribute("aria-expanded", nav.classList.toggle("open"));
+const menuButton = $(".menu");
+if (nav && menuButton) {
+  menuButton.addEventListener("click", () => {
+    const isOpen = nav.classList.toggle("open");
+    menuButton.setAttribute("aria-expanded", String(isOpen));
+  });
 }
 
-const f = $("#quote");
-if (f) {
-  f.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const g = (id) => document.getElementById(id);
-    const er = g("err");
+const enquiryForm = $("#quote");
+if (enquiryForm) {
+  const field = (id) => document.getElementById(id);
+  const status = field("err");
+
+  const buildMessage = () => [
+    `Name: ${field("n").value.trim()}`,
+    `Business email: ${field("e").value.trim()}`,
+    `Organisation: ${field("company").value.trim()}`,
+    `Role / authority: ${field("role").value.trim()}`,
+    `Managed device models and firmware: ${field("m").value.trim() || "Not supplied"}`,
+    `Approximate managed-device count: ${field("fleet").value || "Not supplied"}`,
+    `Business requirement type: ${field("t").value || "Not supplied"}`,
+    "",
+    `Business requirement and observations: ${field("d").value.trim()}`
+  ].join("\n");
+
+  const validate = () => {
     const required = ["n", "e", "company", "role", "d"];
-    const missing = required.some((id) => !g(id) || !g(id).value.trim());
-    const emailValid = g("e") && /^\S+@\S+\.\S+$/.test(g("e").value.trim());
+    const missing = required.some((id) => !field(id) || !field(id).value.trim());
+    const email = field("e")?.value.trim() || "";
+    const emailValid = /^\S+@\S+\.\S+$/.test(email);
     if (missing || !emailValid) {
-      er.textContent = "Enter your name, organisation, business role, a valid work email and a short business requirement.";
-      return;
+      status.textContent = "Enter your name, a valid business email, organisation name, role and business requirement.";
+      return false;
     }
-    if (!g("business_only").checked || !g("c").checked) {
-      er.textContent = "Confirm business authority and acknowledge the Privacy policy and Terms to continue.";
-      return;
+    if (!field("business_only").checked || !field("c").checked) {
+      status.textContent = "Confirm that you are authorised to enquire for an organisation and acknowledge the Privacy policy and Terms.";
+      return false;
     }
-    er.textContent = "Opening your email application. This form does not send data to a website server.";
-    const subject = encodeURIComponent("Business GPS support enquiry");
-    const body = encodeURIComponent(
-      `Name: ${g("n").value}\nBusiness email: ${g("e").value}\nOrganisation: ${g("company").value}\nRole: ${g("role").value}\nManaged devices: ${g("m").value}\nFleet size: ${g("fleet").value}\nRequirement type: ${g("t").value}\n\nBusiness requirement: ${g("d").value}`
-    );
+    return true;
+  };
+
+  enquiryForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+    status.textContent = "";
+    if (!validate()) return;
+
+    const subject = encodeURIComponent(`Business GPS workflow enquiry — ${field("company").value.trim()}`);
+    const body = encodeURIComponent(buildMessage());
+    status.textContent = "Your email application should open with a draft. Review the details and choose Send; this website has not sent the email.";
     window.location.href = `mailto:${CFG.email}?subject=${subject}&body=${body}`;
   });
+
+  const copyButton = field("copyEnquiry");
+  const preview = field("draftPreview");
+  if (copyButton && preview) {
+    copyButton.addEventListener("click", async () => {
+      status.textContent = "";
+      if (!validate()) return;
+      const message = `To: ${CFG.email}\nSubject: Business GPS workflow enquiry — ${field("company").value.trim()}\n\n${buildMessage()}`;
+      preview.value = message;
+      preview.hidden = false;
+      preview.focus();
+      preview.select();
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(message);
+          status.textContent = "Enquiry details copied. Paste them into an email to the business email address shown on this page.";
+        } else {
+          status.textContent = "Enquiry details are shown and selected below. Copy them and paste into an email to the business email address shown on this page.";
+        }
+      } catch (error) {
+        status.textContent = "Enquiry details are shown and selected below. Copy them and paste into an email to the business email address shown on this page.";
+      }
+    });
+  }
 }
