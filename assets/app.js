@@ -1,6 +1,6 @@
 const CFG = {
-  legal: "GUIDEDTRUE EDUCATIONAL SERVICES",
-  email: "guidedtrueeducationalservices@gmail.com"
+  legal: "GPS WORK DESK",
+  email: "guidedinfoeducationalservices@gmail.com"
 };
 
 const $ = (selector) => document.querySelector(selector);
