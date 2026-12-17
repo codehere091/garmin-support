@@ -11,7 +11,7 @@ Udyam Registration No.: UDYAM-DL-09-0057306
 NIC activity: 62020 - Computer consultancy and computer facilities management activities
 Address: 12B, Shanti Kunj, Zakir Nagar Road, Okhla, Jamia Nagar, New Delhi, Delhi 110025, India
 Email: guidedinfoeducationalservices@gmail.com
-Phone: +91 72918 31330
+
 
 DEPLOYMENT NOTES
 1. Publish the contents of this folder as a static website.
